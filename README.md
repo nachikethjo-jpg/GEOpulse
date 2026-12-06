@@ -1,18 +1,31 @@
 # GeoPulse
 
-GeoPulse is a source-aware geological visualization dashboard. Its operational event feed displays only preliminary earthquakes retrieved by the server from the USGS magnitude 2.5+ daily GeoJSON feed. The plate and Earth-layer graphics remain educational context rather than live event records.
+GeoPulse is a source-aware geological visualization dashboard. Its operational event feed displays preliminary earthquakes retrieved by the server from the USGS magnitude 2.5+ daily GeoJSON feed. Plate boundaries and Earth-layer graphics are educational context, not live event records.
+
+## What it does
+
+- Retrieves earthquake observations through a server-side USGS data route.
+- Preserves source identifiers, event URLs, retrieval/update timestamps, magnitude type, and review status.
+- Rejects incomplete upstream features instead of filling missing values with invented data.
+- Caches successful USGS responses and marks the last successful snapshot as stale if a later refresh fails.
+- Keeps built-in educational and simulated events separate from the operational event feed.
+- Offers optional Gemini-powered MantleMind chat; generated responses are interpretations, not official observations.
 
 ## Run locally
 
+**Prerequisites:** Node.js and npm.
+
 ```bash
+git clone https://github.com/nachikethjo-jpg/GEOpulse.git
+cd GEOpulse
 npm install
 cp .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:3000>. A Gemini API key is optional for the dashboard and required only for MantleMind chat.
+Open http://localhost:3000. A Gemini API key is optional for the dashboard and required only for MantleMind chat. Keep credentials in local environment files or deployment secrets; never commit them.
 
-## Commands
+## Development commands
 
 ```bash
 npm run lint       # Type-check
@@ -21,14 +34,21 @@ npm run build      # Build the Vite client and ESM Express server
 npm start          # Serve the production build
 ```
 
-## Data integrity model
+## Data integrity and limitations
 
-- The browser receives earthquake observations from `GET /api/earthquakes`; it does not contact USGS directly.
-- Each earthquake retains its USGS identifier, event URL, retrieval time, update time, magnitude type, and review status.
-- Incomplete upstream features are rejected rather than filled with invented values.
-- The server caches successful USGS responses for 30 seconds to avoid one upstream request per browser.
-- If a later refresh fails, the server marks and returns the last successful snapshot as stale instead of presenting it as current.
-- Built-in earthquake, volcano, mineral, and simulated events are excluded from the operational event feed.
-- Gemini responses are generated interpretations, not official observations, predictions, or emergency guidance.
+- Earthquake observations are preliminary and may be delayed or revised by USGS.
+- A stale cached response must not be mistaken for a current feed.
+- Gemini output is not an earthquake prediction, emergency alert, or official geological assessment.
+- GeoPulse is not a replacement for alerts or instructions from emergency authorities.
 
-Earthquake parameters can be preliminary, delayed, or revised. GeoPulse is not a replacement for alerts or instructions issued by emergency authorities.
+## Contributing
+
+Bug reports and pull requests are welcome. Include reproducible steps, expected and actual behavior, and test output where applicable. Changes to ingestion, normalization, caching, or event freshness should include tests.
+
+## Project status
+
+GeoPulse is a prototype for transparent geological data visualization. Useful contributions include improved test coverage, accessibility, source attribution, resilience to upstream data changes, and clear stale-data indicators.
+
+## License
+
+No license is currently specified. Unless a license is added, standard copyright applies and reuse permissions are not granted by default.
